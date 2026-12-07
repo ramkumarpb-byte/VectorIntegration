@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vector Integrals and Motion Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=STIX+Two+Text:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9f0f3;--card:#fbfdfe;--ink:#10303c;--mut:#5b7480;--line:#cddbe1;--acc:#0c6e8f;--red:#d6322a;--grn:#14804f;--pur:#7a3fc4;--trl:#e08a00;--grid:#dbe6ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1a20;--card:#15252d;--ink:#e3eef2;--mut:#8fa9b5;--line:#2a414c;--acc:#4cc2e6;--red:#ff6e66;--grn:#4fd89a;--pur:#b98cf2;--trl:#ffb23d;--grid:#22373f}}
+:root[data-theme="dark"]{--bg:#0e1a20;--card:#15252d;--ink:#e3eef2;--mut:#8fa9b5;--line:#2a414c;--acc:#4cc2e6;--red:#ff6e66;--grn:#4fd89a;--pur:#b98cf2;--trl:#ffb23d;--grid:#22373f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font:italic 400 clamp(26px,5vw,40px)/1.15 "STIX Two Text",Georgia,serif;margin:0 0 6px}
+h2{font:600 15px "IBM Plex Sans",sans-serif;margin:16px 0 4px}.card>h2:first-child{margin-top:0}
+.sub{color:var(--mut);margin:0 0 18px;max-width:68ch}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button,.btn{font:600 14px "IBM Plex Sans",sans-serif;padding:9px 13px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"],.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn{font-size:13px;padding:7px 12px;color:var(--acc);border-color:var(--acc)}.btn.p{background:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{display:none;gap:16px}.panel.on{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);align-items:start}
+.panel.one.on{grid-template-columns:1fr}
+@media(max-width:800px){.panel.on{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+canvas{width:100%;height:auto;display:block;border-radius:6px;touch-action:none}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 3px}
+select,input[type=range],input[type=text]{width:100%}
+select,input[type=text]{padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px "STIX Two Text",Georgia,serif}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:400;margin:6px 12px 0 0}
+.sym{font:16px/1.6 "STIX Two Text",Georgia,serif;padding:8px 10px;border-left:4px solid var(--acc);background:var(--bg);border-radius:0 6px 6px 0;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.out{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-top:10px;font-size:14px}
+.out b{color:var(--mut);font-weight:400}.out span{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{color:var(--mut);font-size:13.5px;margin:8px 0 0}p{margin:6px 0}ul,ol{margin:4px 0;padding-left:20px}li{margin:3px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.q{font:18px/1.5 "STIX Two Text",Georgia,serif;margin:6px 0}
+.ok{color:var(--grn);font-weight:600}.no{color:var(--red);font-weight:600}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0;background:var(--card)}summary{cursor:pointer;font-weight:600}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--grn);width:0}
+.fc{min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;font:19px/1.5 "STIX Two Text",Georgia,serif;padding:18px;border:2px dashed var(--acc);border-radius:10px;cursor:pointer;background:var(--bg)}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;font:15px "IBM Plex Sans",sans-serif;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tri input{text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Integrals of vector functions and the motion of a particle</h1>
+<p class="sub">Differentiate a position to get velocity and acceleration; integrate an acceleration to recover velocity and position. Explore it in 3D, solve problems, apply it to projectiles and satellites, and compute a drone's v and a together with a partner.</p>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" id="b1">1. Learn</button>
+<button role="tab" aria-selected="false" id="b2">2. Visualize</button>
+<button role="tab" aria-selected="false" id="b3">3. Worked problems</button>
+<button role="tab" aria-selected="false" id="b4">4. Practice</button>
+<button role="tab" aria-selected="false" id="b5">5. Real world</button>
+<button role="tab" aria-selected="false" id="b6">6. Drone activity (pairs)</button>
+<button role="tab" aria-selected="false" id="b7">7. Self-learning</button>
+</div>
+
+<section class="panel one on" id="p1"><div class="card">
+<h2>1. Integrating a vector function</h2>
+<p>Integrate a vector function component by component: ∫ r(t) dt = ⟨∫f dt, ∫g dt, ∫h dt⟩ + C, where C is a constant <i>vector</i>. A definite integral works the same way: ∫ₐᵇ r(t) dt = ⟨∫ₐᵇ f, ∫ₐᵇ g, ∫ₐᵇ h⟩.</p>
+<div class="sym">∫ ⟨2t, cos t, e⁻ᵗ⟩ dt = ⟨t², sin t, −e⁻ᵗ⟩ + C
+Fundamental theorem:  ∫ₐᵇ r′(t) dt = r(b) − r(a)   (total displacement)</div>
+<h2>2. Why integrating a vector adds up little displacements</h2>
+<p>A velocity v(t) over a short time Δt moves the particle by about v(t)·Δt. Chaining these small vectors head to tail approximates the path; as the pieces shrink, the sum converges to ∫ v dt. Drag the slider to refine the sum.</p>
+<canvas id="rc" width="600" height="300" aria-label="Riemann sum of velocity vectors"></canvas>
+<label for="rn">Number of pieces n = <span id="rnv"></span></label><input type="range" id="rn" min="2" max="60" step="1" value="6">
+<div class="out" id="rco"></div>
+<h2>3. Position, velocity, acceleration</h2>
+<div class="sym">v(t) = r′(t)         speed = |v(t)|         a(t) = v′(t) = r″(t)
+Going backwards:  v(t) = v(t₀) + ∫ a dt,    r(t) = r(t₀) + ∫ v dt
+Distance traveled = ∫ₐᵇ |v(t)| dt      Displacement = r(b) − r(a) = ∫ₐᵇ v dt</div>
+<p>Distance traveled is never less than the length of the displacement, with equality only for straight-line motion in one direction.</p>
+<h2>4. Initial value problems</h2>
+<p>Integration produces constant vectors, so you need initial conditions. For gravity, a = ⟨0, 0, −9.8⟩ with v(0) = v₀ and r(0) = r₀ gives v(t) = v₀ + ⟨0, 0, −9.8t⟩ and r(t) = r₀ + v₀t + ⟨0, 0, −4.9t²⟩.</p>
+<h2>5. Tangential and normal acceleration</h2>
+<div class="sym">a = a_T T + a_N N
+a_T = d|v|/dt = (v · a)/|v|      a_N = |v × a|/|v| = κ|v|² = √(|a|² − a_T²)</div>
+<p>The tangential part changes speed; the normal part changes direction. Uniform circular motion has a_T = 0 and a_N = v²/r.</p>
+<div class="row"><button class="btn" data-go="2:motion:0">Watch a drone helix</button><button class="btn" data-go="2:integ:0">Integrate gravity</button><button class="btn" data-go="6">Try the drone activity</button></div>
+</div></section>
+
+<section class="panel" id="p2">
+<div class="card"><canvas id="vc" width="600" height="500" aria-label="Motion visualization"></canvas><p class="note">Drag the picture to rotate. Blue-green arrows follow the colour legend on the right.</p></div>
+<div class="card">
+<div class="row" style="margin:0 0 8px"><button class="btn on" data-m="motion">From position: v and a</button><button class="btn" data-m="integ">From acceleration: v and r</button></div>
+<div id="sec_motion">
+<select id="ms" aria-label="Motion"></select><div class="sym" id="meq"></div>
+<label for="mt">Time t = <span id="mtv"></span> s</label><input type="range" id="mt" step="0.01">
+<div><label class="chk"><input type="checkbox" id="mv" checked><span style="color:var(--red)">■</span>velocity v</label><label class="chk"><input type="checkbox" id="ma" checked><span style="color:var(--pur)">■</span>acceleration a</label><label class="chk"><input type="checkbox" id="mc"><span style="color:var(--grn)">■</span>a<sub>T</sub> <span style="color:var(--trl)">■</span>a<sub>N</sub></label></div>
+<div class="row"><button class="btn p" id="mp">Play</button></div><div class="out" id="mo"></div>
+</div>
+<div id="sec_integ" style="display:none">
+<select id="is" aria-label="Acceleration"></select><div class="sym" id="ieq"></div>
+<div class="tri"><div><label for="i0">v₀ x = <span id="i0v"></span></label><input type="range" id="i0" min="-10" max="20" step="1"></div><div><label for="i1">v₀ y = <span id="i1v"></span></label><input type="range" id="i1" min="-10" max="20" step="1"></div><div><label for="i2">v₀ z = <span id="i2v"></span></label><input type="range" id="i2" min="-10" max="20" step="1"></div></div>
+<label for="it">Time t = <span id="itv"></span> s</label><input type="range" id="it" step="0.01">
+<div class="row"><button class="btn p" id="ip">Play</button></div><div class="out" id="io"></div>
+</div></div></section>
+
+<section class="panel one" id="p3"><div class="card">
+<h2>Worked problems (click to reveal each solution)</h2>
+<details><summary>1. Indefinite integral: ∫ ⟨2t, cos t, e⁻ᵗ⟩ dt</summary><div class="sym">Integrate each component: ⟨t², sin t, −e⁻ᵗ⟩ + C, where C = ⟨C₁, C₂, C₃⟩ is a constant vector.</div></details>
+<details><summary>2. Definite integral: ∫₀^π ⟨sin t, 2t, 1⟩ dt</summary><div class="sym">∫₀^π sin t dt = 2,  ∫₀^π 2t dt = π²,  ∫₀^π 1 dt = π
+Result = ⟨2, π², π⟩ ≈ ⟨2, 9.870, 3.142⟩</div></details>
+<details><summary>3. Fundamental theorem: displacement from t = 1 to 3 when r′(t) comes from r(t) = ⟨t², 3t, t³⟩</summary><div class="sym">∫₁³ r′ dt = r(3) − r(1) = ⟨9, 9, 27⟩ − ⟨1, 3, 1⟩ = ⟨8, 6, 26⟩
+No integration needed: the theorem converts the integral into subtraction.</div></details>
+<details><summary>4. Initial value problem: a = ⟨0, 0, −9.8⟩, v(0) = ⟨6, 4, 14⟩, r(0) = ⟨0, 0, 2⟩</summary><div class="sym">v(t) = ∫ a dt = ⟨0, 0, −9.8t⟩ + v(0) = ⟨6, 4, 14 − 9.8t⟩
+r(t) = ∫ v dt = ⟨6t, 4t, 14t − 4.9t²⟩ + r(0) = ⟨6t, 4t, 2 + 14t − 4.9t²⟩
+Top of the flight: 14 − 9.8t = 0 → t ≈ 1.429 s, height z = 2 + 14(1.429) − 4.9(1.429)² = 12 m</div><button class="btn" data-go="2:integ:0">See this path</button></details>
+<details><summary>5. Velocity, speed, acceleration: r(t) = ⟨t², 3t, t³⟩ at t = 2</summary><div class="sym">v = ⟨2t, 3, 3t²⟩ = ⟨4, 3, 12⟩    speed = √(16 + 9 + 144) = 13
+a = ⟨2, 0, 6t⟩ = ⟨2, 0, 12⟩</div></details>
+<details><summary>6. Tangential and normal acceleration for the same motion at t = 2</summary><div class="sym">a_T = v · a / |v| = (8 + 0 + 144)/13 = 152/13 ≈ 11.69
+|a| = √148 ≈ 12.17, so a_N = √(148 − 11.69²) ≈ 3.36
+Check with the cross product: v × a = ⟨36, −24, −6⟩, |v × a| = √1908 ≈ 43.68, so a_N = 43.68/13 ≈ 3.36 ✓</div></details>
+<details><summary>7. Distance versus displacement: r(t) = ⟨3cos t, 3sin t, 4t⟩, 0 ≤ t ≤ 2π</summary><div class="sym">v = ⟨−3sin t, 3cos t, 4⟩, |v| = 5, so distance = ∫₀^2π 5 dt = 10π ≈ 31.42
+Displacement = r(2π) − r(0) = ⟨0, 0, 8π⟩, length 8π ≈ 25.13 &lt; 31.42 (the particle circled once).</div></details>
+<details><summary>8. Drone: r(t) = ⟨20cos 0.3t, 20sin 0.3t, 2t⟩ metres, at t = 5 s</summary><div class="sym">v = ⟨−6sin 0.3t, 6cos 0.3t, 2⟩, at t = 5 (0.3t = 1.5 rad): ⟨−5.985, 0.424, 2⟩, speed ≈ 6.32 m/s
+a = ⟨−1.8cos 0.3t, −1.8sin 0.3t, 0⟩ = ⟨−0.127, −1.795, 0⟩ m/s², pointing toward the axis of the helix.</div><button class="btn" data-go="6">Try the pair activity</button></details>
+</div></section>
+
+<section class="panel" id="p4">
+<div class="card"><canvas id="xc" width="600" height="500" aria-label="Practice picture"></canvas><p class="note">Drag to rotate. The motion picture appears after you solve a problem.</p></div>
+<div class="card">
+<h2>Practice <span id="xsc" style="color:var(--mut);font-weight:400"></span></h2>
+<div class="q" id="xqt"></div>
+<label for="xans">Your answer (decimal or fraction)</label><input type="text" id="xans" inputmode="decimal" autocomplete="off">
+<div class="row"><button class="btn p" id="xchk">Check</button><button class="btn" id="xhint">Hint</button><button class="btn" id="xsol">Show solution</button><button class="btn" id="xnew">New problem</button></div>
+<div id="xfb" style="margin-top:10px;min-height:22px"></div><div class="sym" id="xso" style="display:none"></div>
+<p class="note">Random problems: definite integrals, velocity and position from acceleration, acceleration, speed, tangential and normal acceleration.</p>
+</div></section>
+
+<section class="panel" id="p5">
+<div class="card"><canvas id="ac" width="600" height="500" aria-label="Application scene"></canvas><p class="note">Drag to rotate. Red: velocity, purple: acceleration.</p></div>
+<div class="card">
+<select id="as" aria-label="Scenario"></select><p class="note" id="astory"></p><div id="apars"></div>
+<label for="at">Time: <span id="atv"></span></label><input type="range" id="at" min="0" max="1" step="0.002" value="0.2">
+<div><label class="chk"><input type="checkbox" id="ad" checked>velocity</label><label class="chk"><input type="checkbox" id="aa" checked>acceleration</label></div>
+<div class="row"><button class="btn p" id="ap">Play</button></div><div class="out" id="ao"></div><div class="sym" id="af" style="margin-top:10px"></div>
+</div></section>
+
+<section class="panel" id="p6">
+<div class="card"><canvas id="dc" width="600" height="500" aria-label="Drone path"></canvas><p class="note">Drag to rotate. The white marker is the drone at the time stamp (or flying, if you press Fly).</p></div>
+<div class="card">
+<h2>Pair activity: compute a drone's v and a</h2>
+<ol><li>Pick a role: <b>Partner A</b> finds velocity, <b>Partner B</b> finds acceleration (or do both alone).</li><li>Differentiate the position by hand, evaluate at the time stamp, then enter your numbers.</li><li>Swap roles, explain your method to your partner, then check the flight limits together.</li></ol>
+<select id="ds" aria-label="Mission"></select>
+<div class="sym" id="dreq"></div>
+<div class="row" style="margin-top:4px"><label class="chk"><input type="radio" name="role" value="A" checked>Partner A: velocity</label><label class="chk"><input type="radio" name="role" value="B">Partner B: acceleration</label><label class="chk"><input type="radio" name="role" value="AB">Both</label></div>
+<div class="q" id="dtq"></div>
+<div id="dvbox"><label>v(t₀) = ⟨vₓ, v<sub>y</sub>, v<sub>z</sub>⟩ in m/s</label><div class="tri"><input type="text" id="dv0" inputmode="decimal" aria-label="vx"><input type="text" id="dv1" inputmode="decimal" aria-label="vy"><input type="text" id="dv2" inputmode="decimal" aria-label="vz"></div></div>
+<div id="dabox"><label>a(t₀) = ⟨aₓ, a<sub>y</sub>, a<sub>z</sub>⟩ in m/s²</label><div class="tri"><input type="text" id="da0" inputmode="decimal" aria-label="ax"><input type="text" id="da1" inputmode="decimal" aria-label="ay"><input type="text" id="da2" inputmode="decimal" aria-label="az"></div></div>
+<div class="row"><button class="btn p" id="dck">Check my answer</button><button class="btn" id="dsw">Swap roles</button><button class="btn" id="drv">Reveal steps</button><button class="btn" id="dnx">New time stamp</button><button class="btn" id="dfl">Fly</button><button class="btn" id="dsc">Scan whole flight</button></div>
+<div id="dfb" style="margin-top:8px;min-height:22px"></div><div class="sym" id="dso" style="display:none"></div><div class="out" id="dfo"></div>
+<p class="note">Drone limits: speed ≤ 15 m/s, acceleration ≤ 8 m/s². Discuss: Which path is safest? When is the drone fastest? Does a constant-speed path have zero acceleration?</p>
+</div></section>
+
+<section class="panel one" id="p7"><div class="cols">
+<div class="card"><h2>Study path</h2><div class="bar"><i id="pr"></i></div><div class="note" id="prt"></div><div id="ckl"></div>
+<h2>Glossary flashcards</h2><div class="fc" id="fc" role="button" tabindex="0" aria-label="Flip card"></div>
+<div class="row"><button class="btn" id="fp">Previous</button><button class="btn" id="fn">Next</button><button class="btn" id="fs">Shuffle</button></div></div>
+<div class="card"><h2>Quick quiz <span id="qs" style="color:var(--mut);font-weight:400"></span></h2><div class="q" id="qq"></div><div id="qo"></div><div id="qf" style="min-height:44px"></div><div class="row"><button class="btn p" id="qn" style="display:none">Next question</button></div></div>
+</div></section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id),PI=Math.PI,sin=Math.sin,cos=Math.cos,sq=Math.sqrt,ex=Math.exp,Wd=600;
+const fm=v=>isFinite(v)?(Math.abs(v)<.0005?"0.000":(v<0?"−":"")+Math.abs(v).toFixed(3)):"undefined",fv=v=>"⟨"+v.map(fm).join(", ")+"⟩";
+const col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),ctx=id=>$(id).getContext("2d");
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mk=(k,a)=>a.map(v=>k*v),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),nrm=a=>Math.hypot(...a),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function arr(c,x0,y0,x1,y1,color,w){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0);if(!(L>3))return;c.strokeStyle=c.fillStyle=color;c.lineWidth=w||3;c.lineCap="round";c.setLineDash([]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+const h=Math.min(13,L*.55);c.beginPath();c.moveTo(x1,y1);c.lineTo(x1-h*cos(a-.4),y1-h*sin(a-.4));c.lineTo(x1-h*cos(a+.4),y1-h*sin(a+.4));c.closePath();c.fill()}
+const poly=(c,pts,color,w,dash)=>{c.strokeStyle=color;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.setLineDash([])};
+const txt=(c,t,x,y,color)=>{c.fillStyle=color;c.font="italic 18px 'STIX Two Text',serif";c.fillText(t,x,y)};
+const mkV=()=>({yaw:-.8,pitch:.5,sc:1,ctr:[0,0,0],rad:1});
+const proj=(V,q)=>{const cy=cos(V.yaw),sy=sin(V.yaw),cp=cos(V.pitch),sp=sin(V.pitch),x1=q[0]*cy-q[1]*sy,y1=q[0]*sy+q[1]*cy;return[Wd/2+V.sc*x1,250-V.sc*(q[2]*cp+y1*sp)]};
+const pp=(V,p)=>proj(V,sub(p,V.ctr));
+function scene3(c,V){const r=V.rad,P=q=>proj(V,q);c.fillStyle=col("--card");c.fillRect(0,0,Wd,500);c.strokeStyle=col("--grid");c.lineWidth=1;c.beginPath();
+for(let i=-4;i<=4;i++){const u=i/4*r;let a=P([u,-r,-r]),b=P([u,r,-r]);c.moveTo(...a);c.lineTo(...b);a=P([-r,u,-r]);b=P([r,u,-r]);c.moveTo(...a);c.lineTo(...b)}c.stroke();
+const o=[-r,-r,-r];[["x",[1,0,0]],["y",[0,1,0]],["z",[0,0,1]]].forEach(([n,d])=>{const a=P(o),b=P(add(o,mk(r*.7,d)));arr(c,a[0],a[1],b[0],b[1],col("--mut"),2);txt(c,n,b[0]+5,b[1]-5,col("--mut"))})}
+function rot(cv,V,cb){let k=0,x=0,y=0;cv.onpointerdown=e=>{k=1;x=e.clientX;y=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(!k||cv._lock)return;V.yaw+=(e.clientX-x)*.008;V.pitch=Math.max(-1.4,Math.min(1.4,V.pitch+(e.clientY-y)*.008));x=e.clientX;y=e.clientY;cb()};cv.onpointerup=()=>k=0}
+function kin(C,t){const r=C.r,R0=r(t),d=mk(1/2e-4,sub(r(t+1e-4),r(t-1e-4))),dd=mk(1e6,add(add(r(t+1e-3),r(t-1e-3)),mk(-2,R0))),sp=nrm(d),T=mk(1/sp,d),aT=dot(d,dd)/sp;return{r:R0,d,dd,sp,T,aT,aN:sq(Math.max(dot(dd,dd)-aT*aT,0))}}
+function arc(C,t){const n=80,h=(t-C.a)/n;let s=0;for(let i=0;i<=n;i++){const q=C.a+i*h;s+=(i==0||i==n?1:i%2?4:2)*nrm(mk(1/2e-4,sub(C.r(q+1e-4),C.r(q-1e-4))))}return s*h/3}
+function bounds(C){const p=[];for(let i=0;i<=240;i++)p.push(C.r(C.a+(C.b-C.a)*i/240));const lo=[0,1,2].map(k=>Math.min(...p.map(q=>q[k]))),hi=[0,1,2].map(k=>Math.max(...p.map(q=>q[k])));C.ctr=lo.map((v,k)=>(v+hi[k])/2);C.rad=Math.max(...hi.map((v,k)=>v-lo[k]))/2||1;C.pts=p}
+function curveView(id,V,C,t,o){const c=ctx(id);V.rad=C.rad;V.ctr=C.ctr;V.sc=165/C.rad;scene3(c,V);const P=p=>pp(V,p),K=kin(C,t),rd=C.rad;
+poly(c,C.pts.map(P),col("--line"),2.5);if(o.trace!==false){const n=Math.max(2,Math.round(240*(t-C.a)/(C.b-C.a)));poly(c,C.pts.slice(0,n+1).map(P),col("--trl"),4)}
+const AA=(v,color,w,t2)=>{const a=P(K.r),b=P(add(K.r,v));arr(c,a[0],a[1],b[0],b[1],color,w);if(t2)txt(c,t2,b[0]+6,b[1]-6,color)},ka=rd*.45/Math.max(nrm(K.dd),1e-9);
+if(o.v)AA(mk(rd*.5/K.sp,K.d),col("--red"),4,"v");if(o.a)AA(mk(ka,K.dd),col("--pur"),4,"a");
+if(o.comp){AA(mk(ka*K.aT,K.T),col("--grn"),3,"aT");AA(mk(ka,sub(K.dd,mk(K.aT,K.T))),col("--trl"),3,"aN")}
+const p=P(K.r);c.fillStyle=col("--ink");c.beginPath();c.arc(p[0],p[1],7,0,7);c.fill();return K}
+/* ---- Tab 1: Riemann chain ---- */
+function dRie(){const c=ctx("rc"),n=+$("rn").value,t1=5,dt=t1/n,v=t=>[1.5*cos(t),sin(2*t)],R=t=>[1.5*sin(t),sin(t)**2],X=x=>300+x*150,Y=y=>260-y*210;
+c.fillStyle=col("--card");c.fillRect(0,0,600,300);const ex_=[];for(let i=0;i<=200;i++)ex_.push(R(t1*i/200));poly(c,ex_.map(p=>[X(p[0]),Y(p[1])]),col("--line"),5);
+let p=[0,0];const ch=[p];for(let i=0;i<n;i++){p=add(p,mk(dt,v(i*dt)));ch.push(p)}poly(c,ch.map(q=>[X(q[0]),Y(q[1])]),col("--acc"),2.5);
+ch.forEach(q=>{c.fillStyle=col("--acc");c.beginPath();c.arc(X(q[0]),Y(q[1]),3.5,0,7);c.fill()});const e=R(t1);c.fillStyle=col("--grn");c.beginPath();c.arc(X(e[0]),Y(e[1]),7,0,7);c.fill();
+txt(c,"exact endpoint",X(e[0])+10,Y(e[1])+4,col("--grn"));$("rnv").textContent=n;
+$("rco").innerHTML=`<b>velocity</b><span>v(t) = ⟨1.5 cos t, sin 2t⟩ on 0 ≤ t ≤ 5</span><b>sum of v(tᵢ)Δt</b><span>${fv(p)}</span><b>exact ∫ v dt = ⟨1.5 sin 5, sin² 5⟩</b><span>${fv(e)}</span><b>error</b><span>${fm(nrm(sub(p,e)))}</span>`}
+$("rn").oninput=dRie;
+/* ---- Tab 2 ---- */
+const MP=[
+{n:"Drone helix",eq:"r = ⟨20cos 0.3t, 20sin 0.3t, 2t⟩\nv = ⟨−6sin 0.3t, 6cos 0.3t, 2⟩\na = ⟨−1.8cos 0.3t, −1.8sin 0.3t, 0⟩\nConstant speed √40, so a is purely normal.",r:t=>[20*cos(.3*t),20*sin(.3*t),2*t],a:0,b:21},
+{n:"Projectile",eq:"r = ⟨12t, 8t, 20t − 4.9t²⟩\nv = ⟨12, 8, 20 − 9.8t⟩\na = ⟨0, 0, −9.8⟩ (constant)",r:t=>[12*t,8*t,20*t-4.9*t*t],a:0,b:4.08},
+{n:"Figure-eight flight",eq:"r = ⟨25sin 0.4t, 15sin 0.8t, 10 + 3cos 0.4t⟩\nv = ⟨10cos 0.4t, 12cos 0.8t, −1.2sin 0.4t⟩\na = ⟨−4sin 0.4t, −9.6sin 0.8t, −0.48cos 0.4t⟩",r:t=>[25*sin(.4*t),15*sin(.8*t),10+3*cos(.4*t)],a:0,b:15.7},
+{n:"Speeding spiral",eq:"r = ⟨t cos t, t sin t, 0⟩\nv = ⟨cos t − t sin t, sin t + t cos t, 0⟩\nspeed = √(1 + t²) grows, so a has a tangential part.",r:t=>[t*cos(t),t*sin(t),0],a:0,b:4*PI},
+{n:"Uniform circular motion",eq:"r = ⟨10cos 0.5t, 10sin 0.5t, 0⟩\nspeed 5 is constant, a_T = 0, a_N = v²/r = 2.5",r:t=>[10*cos(.5*t),10*sin(.5*t),0],a:0,b:4*PI}];
+MP.forEach((C,i)=>{bounds(C);$("ms").add(new Option(C.n,i))});
+const V2=mkV();let mode="motion",tm=0,ti=0,pl2=false;
+function dMotion(){const C=MP[+$("ms").value],K=curveView("vc",V2,C,tm,{v:$("mv").checked,a:$("ma").checked,comp:$("mc").checked});$("mtv").textContent=tm.toFixed(2);$("meq").textContent=C.eq;
+$("mo").innerHTML=`<b>position r</b><span>${fv(K.r)}</span><b>velocity v</b><span>${fv(K.d)}</span><b>speed |v|</b><span>${fm(K.sp)}</span><b>acceleration a</b><span>${fv(K.dd)}</span><b>tangential a_T = v·a/|v|</b><span>${fm(K.aT)}  (${K.aT>.01?"speeding up":K.aT<-.01?"slowing down":"speed steady"})</span><b>normal a_N</b><span>${fm(K.aN)}</span><b>distance traveled</b><span>${fm(arc(C,tm))}</span><b>displacement |r − r(0)|</b><span>${fm(nrm(sub(K.r,C.r(C.a))))}</span>`}
+function setMotion(){const C=MP[+$("ms").value],t=$("mt");t.min=C.a;t.max=C.b;tm=C.a+(C.b-C.a)*.25;t.value=tm;dMotion()}
+$("ms").onchange=setMotion;$("mt").oninput=()=>{tm=+$("mt").value;dMotion()};["mv","ma","mc"].forEach(i=>$(i).onchange=dMotion);
+const AM=[
+{n:"Gravity: a = ⟨0, 0, −9.8⟩",a:t=>[0,0,-9.8],V:t=>[0,0,-9.8*t],R:t=>[0,0,-4.9*t*t],b:4,v0:[6,4,14],sa:"⟨0, 0, −9.8⟩",sv:"⟨0, 0, −9.8t⟩",sr:"⟨0, 0, −4.9t²⟩"},
+{n:"Rotating push: a = ⟨cos t, sin t, 0⟩",a:t=>[cos(t),sin(t),0],V:t=>[sin(t),1-cos(t),0],R:t=>[1-cos(t),t-sin(t),0],b:12,v0:[0,0,1],sa:"⟨cos t, sin t, 0⟩",sv:"⟨sin t, 1 − cos t, 0⟩",sr:"⟨1 − cos t, t − sin t, 0⟩"},
+{n:"Growing thrust: a = ⟨0.5t, 0, 1⟩",a:t=>[.5*t,0,1],V:t=>[.25*t*t,0,t],R:t=>[t**3/12,0,t*t/2],b:6,v0:[1,2,0],sa:"⟨0.5t, 0, 1⟩",sv:"⟨0.25t², 0, t⟩",sr:"⟨t³/12, 0, t²/2⟩"}];
+AM.forEach((A,i)=>$("is").add(new Option(A.n,i)));let IC=null;
+function buildI(){const A=AM[+$("is").value],v0=[0,1,2].map(i=>+$("i"+i).value);[0,1,2].forEach(i=>$("i"+i+"v").textContent=v0[i]);IC={r:t=>add(mk(t,v0),A.R(t)),a:0,b:A.b,A,v0};bounds(IC)}
+function setInteg(){const A=AM[+$("is").value];[0,1,2].forEach(i=>$("i"+i).value=A.v0[i]);buildI();$("it").min=0;$("it").max=A.b;ti=A.b*.3;$("it").value=ti;dInteg()}
+function dInteg(){const A=IC.A,K=curveView("vc",V2,IC,ti,{v:true,a:true});let nu=[0,0,0];const n=200,h=ti/n;for(let i=0;i<n;i++)nu=add(nu,mk(h,mk(.5,add(A.a(i*h),A.a((i+1)*h)))));
+const v=add(IC.v0,A.V(ti));$("itv").textContent=ti.toFixed(2);$("ieq").textContent=`a(t) = ${A.sa}\nv(t) = v₀ + ∫₀ᵗ a dt = v₀ + ${A.sv}\nr(t) = v₀t + ∫₀ᵗ v dt = v₀t + ${A.sr}   (starting at the origin)`;
+$("io").innerHTML=`<b>a(t)</b><span>${fv(A.a(ti))}</span><b>∫₀ᵗ a dt by trapezoids</b><span>${fv(nu)}</span><b>exact ∫₀ᵗ a dt</b><span>${fv(A.V(ti))}</span><b>v(t) = v₀ + ∫ a dt</b><span>${fv(v)}, speed ${fm(nrm(v))}</span><b>r(t)</b><span>${fv(K.r)}</span><b>numeric check of v = r′</b><span>${fv(K.d)}</span>`}
+$("is").onchange=setInteg;$("it").oninput=()=>{ti=+$("it").value;dInteg()};[0,1,2].forEach(i=>$("i"+i).oninput=()=>{buildI();dInteg()});
+function setMode(m){mode=m;document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b.dataset.m==m));$("sec_motion").style.display=m=="motion"?"":"none";$("sec_integ").style.display=m=="integ"?"":"none";draw2()}
+function draw2(){mode=="motion"?dMotion():dInteg()}
+document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>setMode(b.dataset.m));rot($("vc"),V2,draw2);
+/* ---- Tab 4: practice ---- */
+const CN=["x","y","z"],V4=mkV(),ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const IS=[
+{n:"⟨2t, 3t², sin t⟩",F:t=>[t*t,t**3,-cos(t)],Fs:"⟨t², t³, −cos t⟩",ts:[1,2,3]},
+{n:"⟨eᵗ, 6t² − 2, cos 2t⟩",F:t=>[ex(t),2*t**3-2*t,sin(2*t)/2],Fs:"⟨eᵗ, 2t³ − 2t, ½ sin 2t⟩",ts:[1,2]},
+{n:"⟨3t² + 1, sin 2t, 2t cos(t²)⟩",F:t=>[t**3+t,-cos(2*t)/2,sin(t*t)],Fs:"⟨t³ + t, −½ cos 2t, sin t²⟩",ts:[1,2]}];
+const AS=[
+{a:"⟨2t, 6, 0⟩",V:t=>[t*t,6*t,0],R:t=>[t**3/3,3*t*t,0],Vs:"⟨t², 6t, 0⟩",Rs:"⟨t³/3, 3t², 0⟩"},
+{a:"⟨cos t, sin t, −2⟩",V:t=>[sin(t),1-cos(t),-2*t],R:t=>[1-cos(t),t-sin(t),-t*t],Vs:"⟨sin t, 1 − cos t, −2t⟩",Rs:"⟨1 − cos t, t − sin t, −t²⟩"},
+{a:"⟨0, 0, −9.8⟩",V:t=>[0,0,-9.8*t],R:t=>[0,0,-4.9*t*t],Vs:"⟨0, 0, −9.8t⟩",Rs:"⟨0, 0, −4.9t²⟩"},
+{a:"⟨eᵗ, 2t, 6t⟩",V:t=>[ex(t)-1,t*t,3*t*t],R:t=>[ex(t)-1-t,t**3/3,t**3],Vs:"⟨eᵗ − 1, t², 3t²⟩",Rs:"⟨eᵗ − 1 − t, t³/3, t³⟩"}];
+const MV=[
+{n:"⟨t², 3t, t³⟩",r:t=>[t*t,3*t,t**3],v:t=>[2*t,3,3*t*t],a:t=>[2,0,6*t],vs:"⟨2t, 3, 3t²⟩",as:"⟨2, 0, 6t⟩",ts:[1,2,3]},
+{n:"⟨cos t, sin t, t⟩",r:t=>[cos(t),sin(t),t],v:t=>[-sin(t),cos(t),1],a:t=>[-cos(t),-sin(t),0],vs:"⟨−sin t, cos t, 1⟩",as:"⟨−cos t, −sin t, 0⟩",ts:[0,1,2]},
+{n:"⟨eᵗ, t², 2t⟩",r:t=>[ex(t),t*t,2*t],v:t=>[ex(t),2*t,2],a:t=>[ex(t),2,0],vs:"⟨eᵗ, 2t, 2⟩",as:"⟨eᵗ, 2, 0⟩",ts:[0,1,2]},
+{n:"⟨sin 2t, cos 2t, t²⟩",r:t=>[sin(2*t),cos(2*t),t*t],v:t=>[2*cos(2*t),-2*sin(2*t),2*t],a:t=>[-4*sin(2*t),-4*cos(2*t),2],vs:"⟨2cos 2t, −2sin 2t, 2t⟩",as:"⟨−4sin 2t, −4cos 2t, 2⟩",ts:[0,1]},
+{n:"⟨t³, t², t⟩",r:t=>[t**3,t*t,t],v:t=>[3*t*t,2*t,1],a:t=>[6*t,2,0],vs:"⟨3t², 2t, 1⟩",as:"⟨6t, 2, 0⟩",ts:[1,2]}];
+let Q=null,sc={ok:0,n:0};
+function newQ(){const type=ri(0,6),k=ri(0,2),cn=CN[k];let q={type,solved:false,k},ans,text,sol,hint;
+if(type==0){const F=IS[ri(0,2)],T=F.ts[ri(0,F.ts.length-1)],u=F.F(T),o=F.F(0);ans=u[k]-o[k];text=`Evaluate ∫₀^${T} r(t) dt for r(t) = ${F.n}. Give the ${cn}-component.`;sol=`Antiderivative: ${F.Fs}\nF(${T}) − F(0) = ${fv(sub(u,o))}`;hint="Integrate each component, then subtract the antiderivative at 0 from its value at the upper limit."}
+else if(type<=2){const A=AS[ri(0,3)],T=ri(1,3),v0=[ri(-3,5),ri(-3,5),ri(-3,8)],r0=[ri(-2,4),ri(-2,4),ri(0,5)];q.A=A;q.v0=v0;q.r0=r0;q.T=T;const vv=add(v0,A.V(T)),rr=add(add(r0,mk(T,v0)),A.R(T));
+const g=`a(t) = ${A.a}, v(0) = ${fv(v0)}${type==2?`, r(0) = ${fv(r0)}`:""}`;
+if(type==1){ans=vv[k];text=`${g}. Find the ${cn}-component of v(${T}).`;sol=`v(t) = v(0) + ∫₀ᵗ a dt = ${fv(v0)} + ${A.Vs}\nv(${T}) = ${fv(vv)}`;hint="Integrate a from 0 to t and add the initial velocity."}
+else{ans=rr[k];text=`${g}. Find the ${cn}-component of r(${T}).`;sol=`v(t) = ${fv(v0)} + ${A.Vs}\nr(t) = r(0) + v(0)t + ${A.Rs}\nr(${T}) = ${fv(rr)}`;hint="Integrate twice: v(t) = v(0) + ∫a, then r(t) = r(0) + ∫v. The initial conditions give the constants."}}
+else{const F=MV[ri(0,MV.length-1)],t0=F.ts[ri(0,F.ts.length-1)],v=F.v(t0),a=F.a(t0),sp=nrm(v),aT=dot(v,a)/sp,aN=sq(Math.max(dot(a,a)-aT*aT,0));q.C={r:F.r,a:t0-2,b:t0+2};bounds(q.C);q.t0=t0;
+const base=`r(t) = ${F.n}`,l=`v = ${F.vs},  a = ${F.as}\nv(${t0}) = ${fv(v)},  a(${t0}) = ${fv(a)}`;
+if(type==3){ans=a[k];text=`${base}. Find the ${cn}-component of the acceleration at t = ${t0}.`;sol=l;hint="Differentiate twice: a = r″."}
+else if(type==4){ans=sp;text=`${base}. Find the speed at t = ${t0}.`;sol=`${l}\nspeed = |v| = ${fm(sp)}`;hint="Speed is |r′(t)|."}
+else if(type==5){ans=aT;text=`${base}. Find the tangential acceleration a_T = d|v|/dt at t = ${t0}.`;sol=`${l}\na_T = v·a/|v| = ${fm(dot(v,a))}/${fm(sp)} = ${fm(aT)}`;hint="a_T = (v · a)/|v|."}
+else{ans=aN;text=`${base}. Find the normal acceleration a_N at t = ${t0}.`;sol=`${l}\na_T = ${fm(aT)},  |a| = ${fm(nrm(a))}\na_N = √(|a|² − a_T²) = ${fm(aN)}`;hint="a_N = √(|a|² − a_T²), or |v × a|/|v|."}}
+Object.assign(q,{ans,sol,hint,text,tol:Math.max(.01,.005*Math.abs(ans))});Q=q;$("xqt").textContent=text;$("xans").value="";$("xfb").textContent="";$("xso").style.display="none";dQ()}
+function dQ(){if(!Q)return;$("xsc").textContent=`   score ${sc.ok} / ${sc.n}`;const c=ctx("xc");
+if(Q.C)curveView("xc",V4,Q.C,Q.t0,{v:Q.solved,a:Q.solved,comp:false});
+else if(Q.A&&Q.solved){const C={r:t=>add(add(Q.r0,mk(t,Q.v0)),Q.A.R(t)),a:0,b:Q.T};bounds(C);curveView("xc",V4,C,Q.T,{v:true,a:true})}
+else{c.fillStyle=col("--card");c.fillRect(0,0,600,500);c.fillStyle=col("--mut");c.font="16px 'IBM Plex Sans',sans-serif";c.fillText(Q.A?"The path appears after you solve the problem.":"Integrals are computed by hand: see the Learn tab.",110,250)}}
+function ansv(el){const s=el.value.trim().replace("−","-");if(!/^[\d+\-*\/.()\s]+$/.test(s)||!s)return NaN;try{return Function('"use strict";return ('+s+')')()}catch(e){return NaN}}
+function reveal(){Q.solved=true;$("xso").style.display="block";$("xso").textContent=Q.sol;dQ()}
+$("xchk").onclick=()=>{const a=ansv($("xans"));if(!isFinite(a)){$("xfb").innerHTML='<span class="no">Enter a number or a fraction.</span>';return}if(Q.solved)return;sc.n++;
+if(Math.abs(a-Q.ans)<=Q.tol){sc.ok++;$("xfb").innerHTML='<span class="ok">Correct! Exact value ≈ '+fm(Q.ans)+".</span>";reveal()}else{$("xfb").innerHTML='<span class="no">Not quite.</span> Try the hint or reveal the solution.';dQ()}};
+$("xans").onkeydown=e=>{if(e.key=="Enter")$("xchk").onclick()};$("xhint").onclick=()=>$("xfb").textContent="Hint: "+Q.hint;$("xsol").onclick=()=>{if(!Q.solved)sc.n++;reveal()};$("xnew").onclick=newQ;rot($("xc"),V4,dQ);
+/* ---- Tab 5: real world ---- */
+const SCN=[
+{n:"Projectile from a height",story:"A ball is thrown from height h₀. Integrating a = ⟨0, 0, −9.8⟩ twice gives the whole flight. Change the launch speed, elevation, compass heading and height.",
+pars:[{id:"v",l:"Launch speed (m/s)",min:5,max:50,step:1,val:25},{id:"th",l:"Elevation (degrees)",min:5,max:85,step:1,val:45},{id:"ph",l:"Heading (degrees)",min:0,max:360,step:5,val:30},{id:"h0",l:"Launch height (m)",min:0,max:30,step:1,val:5}],
+make:p=>{const th=p.th*PI/180,ph=p.ph*PI/180,vz=p.v*sin(th),T=(vz+sq(vz*vz+19.6*p.h0))/9.8,v0=[p.v*cos(th)*cos(ph),p.v*cos(th)*sin(ph),vz];return{r:t=>[v0[0]*t,v0[1]*t,p.h0+vz*t-4.9*t*t],a:0,b:T,v0}},
+f:(p,C)=>`a = ⟨0, 0, −9.8⟩\nv(t) = ⟨${fm(C.v0[0])}, ${fm(C.v0[1])}, ${fm(C.v0[2])} − 9.8t⟩\nr(t) = ⟨${fm(C.v0[0])}t, ${fm(C.v0[1])}t, ${p.h0} + ${fm(C.v0[2])}t − 4.9t²⟩`,
+info:(p,C,K)=>{const e=C.r(C.b),vi=[C.v0[0],C.v0[1],C.v0[2]-9.8*C.b];return`<b>flight time</b><span>${fm(C.b)} s</span><b>range</b><span>${fm(Math.hypot(e[0],e[1]))} m</span><b>maximum height</b><span>${fm(p.h0+C.v0[2]**2/19.6)} m</span><b>speed now</b><span>${fm(K.sp)} m/s</span><b>impact speed</b><span>${fm(nrm(vi))} m/s (landing angle ${fm(Math.atan2(-vi[2],Math.hypot(vi[0],vi[1]))*180/PI)}°)</span><b>distance traveled</b><span>${fm(arc(C,C.b))} m</span>`}},
+{n:"Satellite in orbit",story:"A satellite in a circular orbit around Earth has constant speed, and its acceleration points at Earth's centre with magnitude v²/R = μ/R² (μ = 398 600 km³/s²). Pick an altitude and an orbit tilt; the picture is to scale in kilometres.",
+pars:[{id:"alt",l:"Altitude (km)",min:200,max:36000,step:100,val:400},{id:"inc",l:"Orbit inclination (degrees)",min:0,max:90,step:1,val:52}],
+make:p=>{const R=6371+p.alt,w=sq(398600/R**3),i=p.inc*PI/180;return{r:t=>[R*cos(w*t),R*sin(w*t)*cos(i),R*sin(w*t)*sin(i)],a:0,b:2*PI/w,R,w}},
+f:(p,C)=>`r(t) = ⟨R cos ωt, R sin ωt cos i, R sin ωt sin i⟩, R = ${Math.round(C.R)} km\na(t) = −ω² r(t),   ω = √(μ/R³) = ${C.w.toExponential(3)} rad/s`,
+info:(p,C,K)=>`<b>orbital speed</b><span>${fm(K.sp)} km/s (${fm(K.sp*3600)} km/h)</span><b>period</b><span>${fm(C.b/60)} min</span><b>acceleration |a| = μ/R²</b><span>${fm(K.aN*1000)} m/s² (check ${fm(398600/C.R**2*1000)})</span><b>tangential a_T</b><span>${fm(K.aT)} (zero: speed is constant)</span><b>distance per orbit</b><span>${fm(2*PI*C.R)} km</span>`},
+{n:"Swing ride (conical pendulum)",story:"Riders on a swing ride move in a horizontal circle of radius R with period P. The acceleration is horizontal and points toward the axis: a = Rω². The chain tilts by θ with tan θ = Rω²/g.",
+pars:[{id:"R",l:"Radius R (m)",min:2,max:10,step:.5,val:6},{id:"P",l:"Period P (s)",min:2,max:10,step:.5,val:5}],
+make:p=>{const w=2*PI/p.P;return{r:t=>[p.R*cos(w*t),p.R*sin(w*t),8],a:0,b:p.P,w}},
+f:(p,C)=>`r(t) = ⟨R cos ωt, R sin ωt, 8⟩, ω = 2π/P = ${fm(C.w)} rad/s\nv = ⟨−Rω sin ωt, Rω cos ωt, 0⟩,  a = −ω² ⟨R cos ωt, R sin ωt, 0⟩`,
+info:(p,C,K)=>{const a=p.R*C.w**2;return`<b>speed v = Rω</b><span>${fm(K.sp)} m/s (${fm(K.sp*3.6)} km/h)</span><b>acceleration Rω² = v²/R</b><span>${fm(a)} m/s² = ${fm(a/9.81)} g</span><b>chain tilt θ</b><span>${fm(Math.atan(a/9.81)*180/PI)}° from vertical</span><b>tangential a_T</b><span>${fm(K.aT)}</span>`}}];
+SCN.forEach((s,i)=>$("as").add(new Option(s.n,i)));
+const V5=mkV();let SC=null,PR={},ta=.2,pl5=false;
+function build5(){const s=SCN[+$("as").value];SC=s.make(PR);bounds(SC)}
+function setScn(){const s=SCN[+$("as").value];PR={};$("apars").innerHTML="";s.pars.forEach(q=>{PR[q.id]=q.val;const d=document.createElement("div");d.innerHTML=`<label for="p_${q.id}">${q.l} = <span id="v_${q.id}">${q.val}</span></label><input type="range" id="p_${q.id}" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.val}">`;$("apars").append(d);
+d.querySelector("input").oninput=e=>{PR[q.id]=+e.target.value;$("v_"+q.id).textContent=e.target.value;build5();d5()}});$("astory").textContent=s.story;build5();d5()}
+function d5(){const s=SCN[+$("as").value],t=SC.a+(SC.b-SC.a)*ta,K=curveView("ac",V5,SC,t,{v:$("ad").checked,a:$("aa").checked});$("atv").textContent=fm(t)+" s of "+fm(SC.b)+" s";$("ao").innerHTML=s.info(PR,SC,K);$("af").textContent=s.f(PR,SC)}
+$("as").onchange=setScn;$("at").oninput=()=>{ta=+$("at").value;d5()};["ad","aa"].forEach(i=>$(i).onchange=d5);rot($("ac"),V5,d5);
+/* ---- Tab 6: drone activity ---- */
+const DR=[
+{n:"Survey spiral",r:t=>[20*cos(.3*t),20*sin(.3*t),2*t],v:t=>[-6*sin(.3*t),6*cos(.3*t),2],a:t=>[-1.8*cos(.3*t),-1.8*sin(.3*t),0],rs:"⟨20 cos 0.3t, 20 sin 0.3t, 2t⟩",vs:"⟨−6 sin 0.3t, 6 cos 0.3t, 2⟩",as:"⟨−1.8 cos 0.3t, −1.8 sin 0.3t, 0⟩",b:20,ts:[0,2,5,10]},
+{n:"Delivery run",r:t=>[8*t,12*sin(.5*t),5+4*cos(.5*t)],v:t=>[8,6*cos(.5*t),-2*sin(.5*t)],a:t=>[0,-3*sin(.5*t),-cos(.5*t)],rs:"⟨8t, 12 sin 0.5t, 5 + 4cos 0.5t⟩",vs:"⟨8, 6 cos 0.5t, −2 sin 0.5t⟩",as:"⟨0, −3 sin 0.5t, −cos 0.5t⟩",b:12,ts:[0,2,4,6]},
+{n:"Inspection figure-eight",r:t=>[25*sin(.4*t),15*sin(.8*t),10+3*cos(.4*t)],v:t=>[10*cos(.4*t),12*cos(.8*t),-1.2*sin(.4*t)],a:t=>[-4*sin(.4*t),-9.6*sin(.8*t),-.48*cos(.4*t)],rs:"⟨25 sin 0.4t, 15 sin 0.8t, 10 + 3cos 0.4t⟩",vs:"⟨10 cos 0.4t, 12 cos 0.8t, −1.2 sin 0.4t⟩",as:"⟨−4 sin 0.4t, −9.6 sin 0.8t, −0.48 cos 0.4t⟩",b:15.7,ts:[1,2,4,6]}];
+DR.forEach((D,i)=>$("ds").add(new Option(D.n,i)));
+const V6=mkV();let D6=null,t0=0,dsv=false,fly=false,tf=0,ok={v:false,a:false};
+const role=()=>document.querySelector("input[name=role]:checked").value;
+function pickT(){const D=DR[+$("ds").value];t0=D.ts[ri(0,D.ts.length-1)];ok={v:false,a:false};["dv","da"].forEach(p=>[0,1,2].forEach(i=>{const e=$(p+i);e.value="";e.style.borderColor=""}));$("dfb").textContent="";$("dso").style.display="none";dsv=false;setRole()}
+function setRole(){const D=DR[+$("ds").value],r=role();D6=D;{const C={r:D.r,a:0,b:D.b};bounds(C);D.C=C}$("dvbox").style.display=r=="B"?"none":"";$("dabox").style.display=r=="A"?"none":"";
+$("dreq").textContent=`Mission: ${D.n}\nr(t) = ${D.rs}  (metres, t in seconds)`;$("dtq").textContent=`Time stamp t₀ = ${t0} s. `+(r=="A"?"Partner A: find the velocity v(t₀).":r=="B"?"Partner B: find the acceleration a(t₀).":"Find both v(t₀) and a(t₀).");dDrone()}
+function dDrone(){if(!D6)return;const t=fly?tf:t0,K=curveView("dc",V6,D6.C,t,{v:fly||ok.v,a:fly||ok.a,trace:fly});const v=D6.v(t),a=D6.a(t);
+if(fly||(ok.v&&ok.a)){const sv=nrm(v),sa=nrm(a);$("dfo").innerHTML=`<b>time</b><span>${fm(t)} s</span><b>speed |v|</b><span class="${sv>15?"no":"ok"}">${fm(sv)} m/s (limit 15)</span><b>acceleration |a|</b><span class="${sa>8?"no":"ok"}">${fm(sa)} m/s² (limit 8)</span><b>verdict</b><span>${sv>15||sa>8?"limit exceeded at this instant":"within limits"}</span>`}else $("dfo").innerHTML=""}
+function chk(p,vec,key,label){const inp=[0,1,2].map(i=>ansv($(p+i)));if(inp.some(x=>!isFinite(x)))return`<span class="no">Fill all three ${label} components with numbers.</span>`;let good=0;inp.forEach((x,i)=>{const g=Math.abs(x-vec[i])<=Math.max(.02,.01*Math.abs(vec[i]));$(p+i).style.borderColor=g?"var(--grn)":"var(--red)";if(g)good++});ok[key]=good==3;return good==3?`<span class="ok">${label} correct: ${fv(vec)}.</span>`:`<span class="no">${good} of 3 ${label} components correct.</span> Recheck the derivative and the substitution.`}
+$("dck").onclick=()=>{const r=role(),D=D6;let m="";if(r!="B")m+=chk("dv",D.v(t0),"v","velocity")+" ";if(r!="A")m+=chk("da",D.a(t0),"a","acceleration");$("dfb").innerHTML=m;dDrone()};
+$("dsw").onclick=()=>{const r=role();document.querySelector(`input[name=role][value=${r=="A"?"B":"A"}]`).checked=true;setRole();$("dfb").textContent="Roles swapped. Explain to your partner how you found the other quantity."};
+$("drv").onclick=()=>{const D=D6;ok={v:true,a:true};$("dso").style.display="block";$("dso").textContent=`v(t) = r′(t) = ${D.vs}\na(t) = v′(t) = ${D.as}\nAt t₀ = ${t0}:  v = ${fv(D.v(t0))},  speed ${fm(nrm(D.v(t0)))} m/s\n                     a = ${fv(D.a(t0))},  |a| ${fm(nrm(D.a(t0)))} m/s²`;dDrone()};
+$("dnx").onclick=pickT;$("ds").onchange=pickT;document.querySelectorAll("input[name=role]").forEach(e=>e.onchange=setRole);
+$("dfl").onclick=()=>{fly=!fly;tf=0;$("dfl").textContent=fly?"Stop":"Fly";dDrone()};
+$("dsc").onclick=()=>{const D=D6;let ms=0,ts=0,ma=0,ta2=0;for(let i=0;i<=600;i++){const t=D.b*i/600,s=nrm(D.v(t)),a=nrm(D.a(t));if(s>ms){ms=s;ts=t}if(a>ma){ma=a;ta2=t}}
+$("dfb").innerHTML=`Whole flight (0 to ${D.b} s): top speed <b class="${ms>15?"no":"ok"}">${fm(ms)} m/s</b> at t = ${fm(ts)} s; peak acceleration <b class="${ma>8?"no":"ok"}">${fm(ma)} m/s²</b> at t = ${fm(ta2)} s. Distance flown ≈ ${fm(arc({r:D.r,a:0,b:D.b},D.b))} m. ${ms>15||ma>8?"This mission breaks the limits.":"This mission is safe."}`};
+rot($("dc"),V6,dDrone);
+/* ---- Tab 7: self-learning ---- */
+const CK=["Integrate a vector function component by component and keep a constant vector","Use ∫ r′ dt = r(b) − r(a) to find displacement","Find velocity, speed and acceleration from a position function","Solve initial value problems: from a(t) to v(t) to r(t)","Distinguish distance traveled from displacement","Decompose acceleration into tangential and normal parts","Solve at least five practice problems","Complete the drone activity with a partner"];
+let done=[];try{done=JSON.parse(localStorage.getItem("vmot_done")||"[]")}catch(e){}
+function dCk(){$("ckl").innerHTML="";CK.forEach((t,i)=>{const l=document.createElement("label");l.className="chk";l.style.display="flex";l.style.fontWeight="400";l.innerHTML=`<input type="checkbox" ${done.includes(i)?"checked":""}> ${t}`;l.firstChild.onchange=e=>{done=done.filter(j=>j!=i);if(e.target.checked)done.push(i);try{localStorage.setItem("vmot_done",JSON.stringify(done))}catch(x){}dCk()};$("ckl").append(l)});$("pr").style.width=done.length/CK.length*100+"%";$("prt").textContent=done.length+" of "+CK.length+" goals complete"}
+const FC=[["Integral of r(t)","⟨∫f, ∫g, ∫h⟩ + C, with C a constant vector."],["Fundamental theorem","∫ₐᵇ r′(t) dt = r(b) − r(a)."],["Velocity","v(t) = r′(t), tangent to the path."],["Speed","|v(t)|, the length of the velocity vector."],["Acceleration","a(t) = v′(t) = r″(t)."],["Displacement","r(b) − r(a) = ∫ₐᵇ v dt, a vector."],["Distance traveled","∫ₐᵇ |v(t)| dt, a number that is at least |displacement|."],["Initial value problem","Integrate a to get v, integrate v to get r, and fix constants with v(0) and r(0)."],["Tangential acceleration a_T","d|v|/dt = (v · a)/|v|: changes the speed."],["Normal acceleration a_N","|v × a|/|v| = κ|v|²: changes the direction."],["Uniform circular motion","Speed constant, a points to the centre with magnitude v²/r."],["Projectile","a = ⟨0, 0, −g⟩, so v = v₀ − gt k and r = r₀ + v₀t − ½gt² k."]];
+let fi=0,fb=false;const dFc=()=>{$("fc").textContent=fb?FC[fi][1]:FC[fi][0]+"  (click to flip)"};
+$("fc").onclick=()=>{fb=!fb;dFc()};$("fc").onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();$("fc").onclick()}};$("fn").onclick=()=>{fi=(fi+1)%FC.length;fb=false;dFc()};$("fp").onclick=()=>{fi=(fi+FC.length-1)%FC.length;fb=false;dFc()};$("fs").onclick=()=>{FC.sort(()=>Math.random()-.5);fi=0;fb=false;dFc()};
+const QZ=[
+{q:"∫ ⟨2t, 3t², 1⟩ dt equals…",o:["⟨t², t³, t⟩ + C, with C a constant vector","⟨2, 6t, 0⟩","⟨t², t³, t⟩ with no constant","⟨2t², 3t³, t²⟩ + C"],a:0,e:"Integrate each component and add a constant vector."},
+{q:"∫ₐᵇ r′(t) dt equals…",o:["|r(b)| − |r(a)|","r(b) − r(a)","r′(b) − r′(a)","the arc length"],a:1,e:"The fundamental theorem gives the net displacement vector."},
+{q:"a(t) = ⟨0, 0, −9.8⟩ and v(0) = ⟨3, 0, 4⟩. Then v(t) =",o:["⟨3, 0, 4 − 9.8t⟩","⟨3t, 0, 4t − 4.9t²⟩","⟨0, 0, −9.8t⟩","⟨3, 0, −9.8⟩"],a:0,e:"Integrate a and add v(0). The second option is r(t) − r(0), not v(t)."},
+{q:"A drone flies a curved path at constant speed. Its acceleration is…",o:["zero","parallel to v","perpendicular to v","parallel to r"],a:2,e:"Constant speed means a_T = 0, so a is purely normal, perpendicular to v."},
+{q:"Distance traveled compared with the length of the displacement is…",o:["always equal","always smaller","always at least as large","unrelated"],a:2,e:"∫|v| dt ≥ |∫ v dt|, with equality only for motion in a straight line without turning back."},
+{q:"A satellite circles at speed 5 km/s with radius 10 km (toy numbers). Its acceleration is…",o:["0","0.5 km/s²","2.5 km/s²","50 km/s²"],a:2,e:"a_N = v²/r = 25/10 = 2.5."}];
+let qi=0,qsc=0,ans=false;
+function dQz(){const q=QZ[qi];$("qs").textContent=`   score ${qsc} / ${QZ.length}`;$("qq").textContent=(qi+1)+". "+q.q;$("qo").innerHTML="";$("qf").textContent="";$("qn").style.display="none";ans=false;
+q.o.forEach((t,i)=>{const b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=()=>{if(ans)return;ans=true;const k=i==q.a;if(k)qsc++;b.style.borderColor=k?"var(--grn)":"var(--red)";$("qf").innerHTML=(k?'<span class="ok">Correct. </span>':'<span class="no">Not quite. </span>')+q.e;$("qs").textContent=`   score ${qsc} / ${QZ.length}`;$("qn").style.display="";$("qn").textContent=qi==QZ.length-1?"Restart quiz":"Next question"};$("qo").append(b)})}
+$("qn").onclick=()=>{if(qi==QZ.length-1){qi=0;qsc=0}else qi++;dQz()};
+/* ---- loop and tabs ---- */
+let cur=1,last=performance.now();
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000);last=ts;
+if(cur==2&&mode=="motion"&&pl2){const C=MP[+$("ms").value];tm+=dt*(C.b-C.a)/8;if(tm>C.b)tm=C.a;$("mt").value=tm;dMotion()}
+if(cur==2&&mode=="integ"&&pl2){ti+=dt*IC.b/8;if(ti>IC.b)ti=0;$("it").value=ti;dInteg()}
+if(cur==5&&pl5){ta+=dt/8;if(ta>1)ta=0;$("at").value=ta;d5()}
+if(cur==6&&fly){tf+=dt*D6.b/10;if(tf>D6.b)tf=0;dDrone()}requestAnimationFrame(loop)}
+$("mp").onclick=$("ip").onclick=e=>{pl2=!pl2;$("mp").textContent=$("ip").textContent=pl2?"Pause":"Play"};$("ap").onclick=()=>{pl5=!pl5;$("ap").textContent=pl5?"Pause":"Play"};
+function tab(n){cur=n;[1,2,3,4,5,6,7].forEach(i=>{$("p"+i).classList.toggle("on",i==n);$("b"+i).setAttribute("aria-selected",i==n)});if(n==1)dRie();if(n==2)draw2();if(n==4)dQ();if(n==5)d5();if(n==6)dDrone()}
+[1,2,3,4,5,6,7].forEach(i=>$("b"+i).onclick=()=>tab(i));
+document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{const[t,m,i]=b.dataset.go.split(":");if(m){setMode(m);const s=m=="motion"?"ms":"is";$(s).value=i;$(s).onchange()}tab(+t);scrollTo(0,0)});
+setMotion();setInteg();setMode("motion");newQ();setScn();pickT();dCk();dFc();dQz();dRie();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
